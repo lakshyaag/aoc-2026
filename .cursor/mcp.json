@@ -1,0 +1,8 @@
+{
+    "mcpServers": {
+        "ramify": {
+            "url": "https://ramify.lakshyaag.com/mcp",
+            "mode": "http"
+        }
+    }
+}
