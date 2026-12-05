@@ -1,5 +1,4 @@
-use itertools::Itertools;
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{HashSet, VecDeque};
 
 const INPUT: &str = include_str!("../input.txt");
 
@@ -26,33 +25,41 @@ fn process_move(number: i64, move_: &str) -> i64 {
     }
 }
 
-fn part1(input: &str) -> i64 {
-    let move_list = input
+fn parse_input(input: &str) -> Vec<&str> {
+    input
         .split_whitespace()
         .map(|x| x.trim_matches(|c| c == '[' || c == ']'))
-        .collect::<Vec<&str>>();
+        .collect::<Vec<&str>>()
+}
 
-    let mut distinct_results = HashMap::new();
+fn part1(input: &str) -> i64 {
+    let move_list = parse_input(input);
 
-    for combo in (1..=3).flat_map(|k| (0..k).map(|_| move_list.iter()).multi_cartesian_product()) {
-        let mut start_number = 0;
-        for move_ in combo.iter() {
-            start_number = process_move(start_number, move_);
+    let mut visited = HashSet::<i64>::new();
+    let mut queue = VecDeque::<(i64, usize)>::new();
+
+    visited.insert(0);
+    queue.push_back((0, 0));
+
+    while let Some((current, depth)) = queue.pop_front() {
+        if depth == 3 {
+            continue;
         }
-        distinct_results
-            .entry(start_number)
-            .or_insert(vec![])
-            .push(combo);
+
+        for mv in move_list.iter() {
+            let next = process_move(current, mv);
+
+            if visited.insert(next) {
+                queue.push_back((next, depth + 1));
+            }
+        }
     }
 
-    distinct_results.keys().sum()
+    visited.iter().sum()
 }
 
 fn part2(input: &str) -> i64 {
-    let move_list = input
-        .split_whitespace()
-        .map(|x| x.trim_matches(|c| c == '[' || c == ']'))
-        .collect::<Vec<&str>>();
+    let move_list = parse_input(input);
 
     let mut visited = HashSet::<i64>::new();
     let mut queue = VecDeque::<i64>::new();
